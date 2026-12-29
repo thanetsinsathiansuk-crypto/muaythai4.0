@@ -1,0 +1,39 @@
+package com.muayfight;
+
+/** เวลาที่ความเร็ว 1 (tick): baseLength = ความยาวท่า, baseHit = จังหวะโดน (20 tick = 1 วินาที) */
+public enum Anim {
+    HOOK_L(9, 4),
+    BODY_R(9, 4),
+    KICK_L(11, 5),
+    TAIL_R(16, 11),
+    JAB(6, 3),
+    ROUND_R(12, 6),
+    GAZELLE(18, 12);
+
+    public final int baseLength;
+    public final int baseHit;
+
+    Anim(int baseLength, int baseHit) {
+        this.baseLength = baseLength;
+        this.baseHit = baseHit;
+    }
+
+    public int length(float factor) {
+        return Math.max(2, Math.round(baseLength / factor));
+    }
+
+    public int hit(int length) {
+        int hit = Math.max(1, Math.min(length, Math.round(baseHit * (float) length / baseLength)));
+        // gazelle ต้องโดนหลังพุ่งเสร็จ
+        if (this == GAZELLE) hit = Math.max(hit, dashStart(length) + dashTicks(length));
+        return hit;
+    }
+
+    public static int dashStart(int length) {
+        return length / 2;
+    }
+
+    public static int dashTicks(int length) {
+        return Math.max(1, Math.round(length / 6F));
+    }
+}
